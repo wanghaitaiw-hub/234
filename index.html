@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>情感人格地图</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+  <div id="app">
+    <!-- 封面页 -->
+    <div id="cover" class="page active">
+      <div class="cover-content">
+        <div class="cover-title">情感人格地图</div>
+        <div class="cover-subtitle">28题探索你的情感核心</div>
+        <button id="start-btn" class="start-btn">开始测试</button>
+      </div>
+    </div>
+
+    <!-- 测试页 -->
+    <div id="test" class="page">
+      <div class="progress-bar">
+        <div class="progress-fill"></div>
+        <div class="progress-text">
+          <span id="current-question">1</span>
+          <span>/</span>
+          <span>28</span>
+        </div>
+      </div>
+      <div class="question-container">
+        <div id="question-text" class="question-text"></div>
+        <div id="options-container" class="options-container">
+          <button class="option-btn" data-option="A">A.</button>
+          <button class="option-btn" data-option="B">B.</button>
+          <button class="option-btn" data-option="C">C.</button>
+          <button class="option-btn" data-option="D">D.</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 加载计算页 -->
+    <div id="loading" class="page">
+      <div class="loading-content">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">正在分析你的情感维度...</div>
+      </div>
+    </div>
+
+    <!-- 结果页 -->
+    <div id="result" class="page">
+      <div class="result-content">
+        <div id="personality-name" class="personality-name"></div>
+        <div id="radar-chart" class="radar-chart">
+          <svg viewBox="0 0 400 400" class="radar-svg">
+            <defs>
+              <polygon id="level5" points="200,30 370,100 370,270 200,340 30,270 30,100"/>
+              <polygon id="level4" points="200,70 326,120 326,240 200,290 74,240 74,120"/>
+              <polygon id="level3" points="200,110 282,140 282,220 200,240 118,220 118,140"/>
+              <polygon id="level2" points="200,150 238,160 238,200 200,190 162,200 162,160"/>
+              <polygon id="level1" points="200,170 218,175 218,185 200,190 182,185 182,175"/>
+            </defs>
+            <polygon class="radar-bg" points="200,30 370,100 370,270 200,340 30,270 30,100" fill="none" stroke="#e0e0e0" stroke-width="1"/>
+            <polygon class="radar-bg" points="200,70 326,120 326,240 200,290 74,240 74,120" fill="none" stroke="#e0e0e0" stroke-width="1"/>
+            <polygon class="radar-bg" points="200,110 282,140 282,220 200,240 118,220 118,140" fill="none" stroke="#e0e0e0" stroke-width="1"/>
+            <polygon class="radar-bg" points="200,150 238,160 238,200 200,190 162,200 162,160" fill="none" stroke="#e0e0e0" stroke-width="1"/>
+            <polygon class="radar-bg" points="200,170 218,175 218,185 200,190 182,185 182,175" fill="none" stroke="#e0e0e0" stroke-width="1"/>
+            <line x1="200" y1="30" x2="200" y2="340" stroke="#e0e0e0" stroke-width="1"/>
+            <line x1="200" y1="30" x2="370" y2="100" stroke="#e0e0e0" stroke-width="1"/>
+            <line x1="370" y1="100" x2="370" y2="270" stroke="#e0e0e0" stroke-width="1"/>
+            <line x1="370" y1="270" x2="200" y2="340" stroke="#e0e0e0" stroke-width="1"/>
+            <line x1="200" y1="340" x2="30" y2="270" stroke="#e0e0e0" stroke-width="1"/>
+            <line x1="30" y1="270" x2="30" y2="100" stroke="#e0e0e0" stroke-width="1"/>
+            <line x1="30" y1="100" x2="200" y2="30" stroke="#e0e0e0" stroke-width="1"/>
+            <polygon id="radar-polygon" class="radar-polygon" fill="rgba(139, 92, 246, 0.3)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="200" y="25" class="radar-label">依恋风格</text>
+            <text x="380" y="105" class="radar-label">应对风格</text>
+            <text x="330" y="310" class="radar-label">戏剧痴迷度</text>
+            <text x="70" y="310" class="radar-label">戒备程度</text>
+            <text x="20" y="105" class="radar-label">付出程度</text>
+            <text x="130" y="25" class="radar-label">权力风格</text>
+          </svg>
+        </div>
+        <div class="song-section">
+          <div class="song-title">代表歌曲</div>
+          <div id="song-text" class="song-text"></div>
+        </div>
+        <div class="personality-description">
+          <div class="description-title">详细解读</div>
+          <div id="description-text" class="description-text"></div>
+        </div>
+        <div class="advice-section">
+          <div class="advice-title">恋爱建议</div>
+          <div id="advice-text" class="advice-text"></div>
+        </div>
+        <div class="dimension-labels">
+          <div class="dimension-item">
+            <span class="dimension-name">依恋风格</span>
+            <span id="attachment-result" class="dimension-value"></span>
+          </div>
+          <div class="dimension-item">
+            <span class="dimension-name">应对风格</span>
+            <span id="coping-result" class="dimension-value"></span>
+          </div>
+          <div class="dimension-item">
+            <span class="dimension-name">戏剧痴迷度</span>
+            <span id="drama-result" class="dimension-value"></span>
+          </div>
+          <div class="dimension-item">
+            <span class="dimension-name">戒备程度</span>
+            <span id="guard-result" class="dimension-value"></span>
+          </div>
+          <div class="dimension-item">
+            <span class="dimension-name">付出程度</span>
+            <span id="investment-result" class="dimension-value"></span>
+          </div>
+          <div class="dimension-item">
+            <span class="dimension-name">权力风格</span>
+            <span id="dominant-result" class="dimension-value"></span>
+          </div>
+        </div>
+        <div class="share-buttons">
+          <button id="share-image-btn" class="share-btn">生成图片分享</button>
+          <button id="share-text-btn" class="share-btn">复制结果分享</button>
+        </div>
+        <button id="restart-btn" class="restart-btn">重新测试</button>
+      </div>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
